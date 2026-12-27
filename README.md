@@ -1,4 +1,4 @@
-<img src="https://raw.githubusercontent.com/squeezekit/core/main/.github/brand/icon.svg" width="96" height="96" alt="" />
+<img src="https://raw.githubusercontent.com/squeezekit/core/main/.github/brand/banner.png" width="100%" alt="SqueezeKit Core: what the SqueezeKit plugins for Vite share" />
 
 # @squeezekit/core
 
