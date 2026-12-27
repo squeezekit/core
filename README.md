@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/squeezekit/core/main/.github/brand/icon.svg" width="96" height="96" alt="" />
+
 # @squeezekit/core
 
 What the [SqueezeKit](https://github.com/squeezekit) plugins for Vite share: the cache, checks of options, the report, and changes to CSS, HTML and components.
