@@ -1,0 +1,85 @@
+{
+  "name": "@squeezekit/core",
+  "version": "0.3.0",
+  "description": "What the SqueezeKit plugins for Vite share: cache, options, report and changes to CSS.",
+  "keywords": [
+    "squeezekit",
+    "vite"
+  ],
+  "homepage": "https://github.com/squeezekit/core#readme",
+  "bugs": "https://github.com/squeezekit/core/issues",
+  "license": "BUSL-1.1",
+  "author": "Enes Çağlar",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/squeezekit/core.git"
+  },
+  "funding": "https://github.com/squeezekit/vite-plugin-squeeze-images/blob/main/docs/license.md",
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./ffmpeg": {
+      "types": "./dist/ffmpeg.d.ts",
+      "default": "./dist/ffmpeg.js"
+    },
+    "./markup": {
+      "types": "./dist/markup.d.ts",
+      "default": "./dist/markup.js"
+    },
+    "./pages": {
+      "types": "./dist/pages.d.ts",
+      "default": "./dist/pages.js"
+    },
+    "./textures": {
+      "types": "./dist/textures.d.ts",
+      "default": "./dist/textures.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "test": "vp test run",
+    "check": "vp fmt --check && vp lint && tsc -p .",
+    "fix": "vp fmt && vp lint --fix",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "magic-string": "^1.5.3",
+    "parse5": "^8.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "sharp": "^0.35.6",
+    "svelte": "^5.63.0",
+    "tsdown": "^0.23.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plus": "^1.12.0",
+    "vue": "^3.5.48"
+  },
+  "peerDependencies": {
+    "sharp": "^0.35.6",
+    "vite": "^8.0.0"
+  },
+  "peerDependenciesMeta": {
+    "sharp": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=26.0.0"
+  }
+}
