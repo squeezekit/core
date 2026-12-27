@@ -69,6 +69,28 @@ describe('readPage', () => {
     ])
   })
 
+  it('counts the file that a preload link without href chooses', () => {
+    const link = (attributes: string) => urlsOf('', `<link rel="preload" as="image" ${attributes}>`)
+    const srcset = 'imagesrcset="a-800w.avif 800w, a-1600w.avif 1600w, a-3200w.avif 3200w"'
+    expect(link(`type="image/avif" ${srcset} imagesizes="50vw"`)).toEqual(['a-1600w.avif'])
+    expect(link(`type="image/avif" ${srcset}`)).toEqual(['a-3200w.avif'])
+    expect(link('imagesrcset="a.png 1x, a2.png 2x"')).toEqual(['a2.png'])
+    expect(link(`type="image/unknown" ${srcset}`)).toEqual([])
+    expect(link(`media="print" ${srcset}`)).toEqual([])
+    expect(link('')).toEqual([])
+    expect(readPage(html('', '<link rel="stylesheet">')).styles).toEqual([])
+  })
+
+  it('counts an image once when a link preloads it', () => {
+    const files = 'a-800w.avif 800w, a-1600w.avif 1600w'
+    expect(
+      urlsOf(
+        `<picture><source type="image/avif" srcset="${files}" sizes="50vw"><img src="a.webp"></picture>`,
+        `<link rel="preload" as="image" type="image/avif" imagesrcset="${files}" imagesizes="50vw">`,
+      ),
+    ).toEqual(['a-1600w.avif'])
+  })
+
   it('leaves out what waits, and what modern browsers ignore', () => {
     expect(
       urlsOf(

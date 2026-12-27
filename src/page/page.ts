@@ -75,11 +75,12 @@ export function readPage(html: string): Page {
   const link = (element: HtmlElement): void => {
     const href = get(element, 'href')
     const rel = wordsOf(get(element, 'rel')?.toLowerCase())
-    if (!href || !fits(element)) return
+    if (!fits(element)) return
     if (rel.includes('stylesheet')) {
-      if (!rel.includes('alternate') && !has(element, 'disabled')) styles.push(href)
+      if (href && !rel.includes('alternate') && !has(element, 'disabled')) styles.push(href)
     } else if (rel.includes('modulepreload')) add(href)
     else if (rel.includes('preload')) {
+      // A link with `imagesrcset` needs no `href`.
       const srcset = get(element, 'imagesrcset')
       add((srcset && chooseImage(srcset, get(element, 'imagesizes'))) || href)
     }
