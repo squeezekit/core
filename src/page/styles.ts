@@ -105,8 +105,11 @@ function applies(prelude: string, page: Page): boolean {
 
 const BACKGROUND = /^background(?:-image)?$/
 const SLANTED = /italic|oblique/i
-/** Style, weight and size, which `font` has in front of the family. */
-const BEFORE_FAMILY = /^[^"']*(?:\d[\w.%]*|\))\s+/
+/**
+ * Style, weight and size, which `font` has in front of the family. Minified CSS has no space after `)`,
+ * as in `font:var(--size)/var(--line)var(--family)`.
+ */
+const BEFORE_FAMILY = /^[^"']*(?:\d[\w.%]*\s+|\)\s*(?=[^\s,/)]))/
 
 interface Face {
   url: string

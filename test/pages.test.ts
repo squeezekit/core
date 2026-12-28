@@ -104,6 +104,9 @@ describe('readPage', () => {
     const styles =
       '<link rel="stylesheet" media="print" href="a.css"><link rel="stylesheet" type="text/css" href="b.css">'
     expect(readPage(html('', styles)).styles).toEqual(['b.css'])
+    // Angular and others turn a stylesheet on when it is there.
+    const waiting = `<link rel="stylesheet" media="print" onload="this.media='all'" href="c.css">`
+    expect(readPage(html('', waiting)).styles).toEqual(['c.css'])
   })
 
   it('knows when scripts create the page', () => {
@@ -162,6 +165,23 @@ describe('readStyles', () => {
     expect(styled(css, '<code>x</code>')).toContain('code.woff2')
     // The first font has no Cyrillic letters, so browsers look for them in the second one.
     expect(styled(css, '<p>Привет</p>')).toContain('second.woff2')
+  })
+
+  it('finds the family in every form of `font`', () => {
+    const face = '@font-face{font-family:T;src:url(t)}:root{--s:1rem;--l:1.5;--f:T,sans-serif}'
+    for (const font of [
+      '12px T',
+      'italic 700 12px/1.5 T,serif',
+      '1rem/calc(1px + (2px)) T',
+      'var(--s)/var(--l)var(--f)',
+      '700 var(--s)/var(--l) var(--f)',
+      'var(--s) var(--f),serif',
+      '12px/var(--l)"T"',
+      '12px/1.5 var(--f)',
+    ]) {
+      expect([font, styled(`${face}p{font:${font}}`, '<p>Text</p>')]).toEqual([font, ['t']])
+    }
+    expect(styled(`${face}p{font:var(--s)/var(--l)var(--other),serif}`, '<p>Text</p>')).toEqual([])
   })
 
   it('takes the weight that browsers take', () => {

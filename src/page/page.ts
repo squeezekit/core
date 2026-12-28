@@ -51,6 +51,9 @@ const fits = (element: HtmlElement): boolean => {
   return isKnownType(get(element, 'type')) && (!media || matchesMedia(media))
 }
 
+/** `media="print" onload="this.media='all'"` lets a stylesheet load without blocking the page. */
+const turnsOn = (element: HtmlElement): boolean => /\bmedia\b/.test(get(element, 'onload') ?? '')
+
 const sourcesOf = (parent: HtmlElement | undefined): HtmlElement[] =>
   parent?.childNodes.filter(isElement).filter(({ tagName }) => tagName === 'source') ?? []
 
@@ -75,8 +78,9 @@ export function readPage(html: string): Page {
   const link = (element: HtmlElement): void => {
     const href = get(element, 'href')
     const rel = wordsOf(get(element, 'rel')?.toLowerCase())
-    if (!fits(element)) return
-    if (rel.includes('stylesheet')) {
+    const isStylesheet = rel.includes('stylesheet')
+    if (!fits(element) && !(isStylesheet && turnsOn(element))) return
+    if (isStylesheet) {
       if (href && !rel.includes('alternate') && !has(element, 'disabled')) styles.push(href)
     } else if (rel.includes('modulepreload')) add(href)
     else if (rel.includes('preload')) {
