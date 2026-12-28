@@ -55,6 +55,13 @@ describe('declarations', () => {
     ])
   })
 
+  it('does not end a URL at an escaped parenthesis', () => {
+    expect(list(String.raw`a{b:url(x\);y.png);c:1}`)).toEqual([
+      ['b', String.raw`url(x\);y.png)`],
+      ['c', '1'],
+    ])
+  })
+
   it('survives CSS that is not complete', () => {
     expect(list('a{color:red')).toEqual([['color', 'red']])
     // Half a URL is not a value that somebody could change.
@@ -78,6 +85,27 @@ describe('URLs in values', () => {
     expect(replaceUrls(value, (url) => (url === 'b c.png' ? 'url("e.png")' : undefined))).toBe(
       `url(a.png), url("e.png") format("x"), URL('d.png')`,
     )
+  })
+
+  it.each([
+    ['without quotes', String.raw`url(/a%20\(1\).png#sqk-aa)`, '/a%20(1).png#sqk-aa'],
+    ['in the quotes', String.raw`url('it\'s.png')`, "it's.png"],
+    ['as numbers', String.raw`url(caf\e9 .png)`, 'café.png'],
+    ['of numbers that do not exist', String.raw`url(a\ffffff.png)`, 'a\uFFFD.png'],
+    ['at the end of a line', 'url("a\\\nb.png")', 'ab.png'],
+  ])('are found with escapes %s', (_, text, url) => {
+    expect(urlsIn(`${text} no-repeat`)).toEqual([url])
+    expect(replaceUrls(`${text} no-repeat`, (found) => `url("${found}?")`)).toBe(`url("${url}?") no-repeat`)
+  })
+
+  it('can always be written between double quotes', () => {
+    expect(urlsIn(`url('a"b.png'), ${String.raw`url("a\\b.png")`}`)).toEqual(['a%22b.png', 'a%5Cb.png'])
+  })
+
+  it('are found when they are long', () => {
+    const url = `data:image/png;base64,${'A'.repeat(20_000_000)}`
+    expect(urlsIn(`url(${url})`)).toEqual([url])
+    expect(urlsIn(`url("${url}")`)).toEqual([url])
   })
 
   /** Fails for unknown references, like the function of Rolldown. */

@@ -5,6 +5,9 @@ This project follows [Semantic Versioning](https://semver.org).
 ## Unreleased
 
 - `readPage()` finds the image of a `<link rel="preload">` that only has `imagesrcset` and no `href`
+- `urlsIn()`, `replaceUrls()` and `declarations()` understand backslashes in CSS. Minified CSS has them in names such as `photo (1).jpg` or `it's.jpg`, and the plugins did not find these files
+- `removeUnused()` and `updateMetadata()` find such names too, and `removeUnused()` also reads `.mjs` and `.cjs` files. Before, a file could be removed that was still in use
+- `readPage()` finds the image that a browser takes from an `image-set()` when a name in it has parentheses
 
 ## 0.3.0
 

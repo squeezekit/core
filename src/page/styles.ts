@@ -1,4 +1,4 @@
-import { urlsIn } from '../css.ts'
+import { unescapeCss, urlsIn } from '../css.ts'
 import type { Page } from './page.ts'
 import { loadedUrls, matchesMedia, splitList } from './screen.ts'
 
@@ -13,7 +13,7 @@ interface Rule {
 
 /** Escapes, comments, strings and `url()`, which can contain braces. */
 const OPAQUE =
-  /\\[\s\S]|\/\*[\s\S]*?\*\/|url\(\s*(?:"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|[^)"']*)\s*\)|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'/gi
+  /\\[\s\S]|\/\*[\s\S]*?\*\/|url\(\s*(?:"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|(?:\\[\s\S]|[^)"'\\])*)\s*\)|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'/gi
 
 /** All declarations of a stylesheet, with the rules around them. */
 function rulesOf(css: string): Rule[] {
@@ -67,11 +67,6 @@ export function importsOf(css: string): string[] {
 /** What only happens when a visitor does something. */
 const LATER = /:(?:hover|active|focus(?:-within|-visible)?|checked|target|open|popover-open)\b/i
 
-const unescape = (name: string): string =>
-  name.replace(/\\(?:([\da-f]{1,6})\s?|(.))/gi, (_, hex: string | undefined, character: string) =>
-    hex ? String.fromCodePoint(Number.parseInt(hex, 16)) : character,
-  )
-
 /** `[name]` and `[name="value" i]`. */
 const ATTRIBUTE =
   /(?<!\\)\[\s*(?:[\w-]*\|)?([\w-]+)\s*(?:([~|^$*]?=)\s*("[^"]*"|'[^']*'|[^\s\]]+)\s*[is]?\s*)?\]/gi
@@ -89,7 +84,7 @@ function canMatch(selector: string, { names, empty }: Page): boolean {
         return ' '
       })
       .replace(/([.#])((?:\\[\da-f]{1,6}\s?|\\.|[\w-]|[^\0-\x7f])+)/gi, (_, sign: string, name: string) => {
-        found.push(sign + unescape(name))
+        found.push(sign + unescapeCss(name))
         return ' '
       })
     if (LATER.test(rest)) return false

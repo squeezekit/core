@@ -43,6 +43,24 @@ it('removes files that nothing refers to', () => {
   expect(Object.keys(bundle)).toEqual(['b-1.woff2', 'c d.woff2', 'x.css', 'x.js'])
 })
 
+it('keeps files whose name has a backslash in the text', () => {
+  const bundle = bundleOf({
+    'a (1)-1.png': asset(''),
+    "it's-1.png": asset(''),
+    'b (1)-1.png': asset(''),
+    'x.css': asset(String.raw`x{border-image:url(/a%20\(1\)-1.png)}`),
+    'x.js': chunk(String.raw`'it\'s-1.png'`),
+  })
+  removeUnused(bundle, ['a (1)-1.png', "it's-1.png", 'b (1)-1.png'])
+  expect(Object.keys(bundle)).toEqual(['a (1)-1.png', "it's-1.png", 'x.css', 'x.js'])
+})
+
+it.each(['worker.js', 'worker.mjs', 'worker.cjs'])('keeps files that %s uses', (name) => {
+  const bundle = bundleOf({ 'a-1.png': asset(''), [name]: asset('"/a-1.png"') })
+  removeUnused(bundle, ['a-1.png'])
+  expect(Object.keys(bundle)).toEqual(['a-1.png', name])
+})
+
 it('tells Vite which files a script needs now', () => {
   const kept = chunk('load("a-1.woff2")', ['a-1.woff2'])
   const replaced = chunk('', ['a-1.woff2'])

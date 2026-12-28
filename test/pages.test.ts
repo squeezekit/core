@@ -39,6 +39,8 @@ describe('the screen', () => {
     const set = 'image-set(url("a.jxl") type("image/jxl"), url("b.avif") type("image/avif"), url("c.webp"))'
     expect(loadedUrls(`${set} center / cover, url(d.png)`)).toEqual(['b.avif', 'd.png'])
     expect(loadedUrls('-webkit-image-set("a.png" 1x, "b.png" 2x)')).toEqual(['b.png'])
+    const names = String.raw`image-set(url("a (1).avif") type("image/avif"),url(a\ \(1\).png))`
+    expect(loadedUrls(names)).toEqual(['a (1).avif'])
   })
 })
 

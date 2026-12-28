@@ -143,10 +143,14 @@ function chooseFromSet(set: string): string | undefined {
   return sharpEnough(candidates)
 }
 
+/** `image-set()` with functions in it. Names in strings and after a backslash can have parentheses. */
+const IMAGE_SET =
+  /(?:-webkit-)?image-set\(((?:"[^"]*"|'[^']*'|\\.|[^()"'\\]|\((?:"[^"]*"|'[^']*'|\\.|[^()"'\\])*\))*)\)/gi
+
 /** The URLs that a browser loads for the value of a CSS property. */
 export const loadedUrls = (value: string): string[] =>
   urlsIn(
-    value.replace(/(?:-webkit-)?image-set\(((?:[^()]|\([^()]*\))*)\)/gi, (_, set: string) => {
+    value.replace(IMAGE_SET, (_, set: string) => {
       const url = chooseFromSet(set)
       return url ? `url("${url}")` : ''
     }),

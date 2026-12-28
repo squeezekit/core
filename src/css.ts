@@ -31,17 +31,37 @@ export function unmark(url: string, id: string): string {
 /** The URL without any markers. */
 export const withoutMarkers = (url: string): string => url.split(MARKER)[0]!
 
-const URL_FUNCTION = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^"')\s]*))\s*\)/gi
+/** Removes the backslashes of CSS: `a\\(1\\)` is `a(1)`, and `\\e9` is `é`. */
+export const unescapeCss = (text: string): string =>
+  text.replace(
+    /\\(?:([\da-f]{1,6})(?:\r\n|\s)?|\r\n|([\s\S]))/gi,
+    (_, hex: string | undefined, character = '') => {
+      if (!hex) return /[\n\r\f]/.test(character) ? '' : character
+      const code = Number.parseInt(hex, 16)
+      return code === 0 || code > 0x10_ff_ff ? '\uFFFD' : String.fromCodePoint(code)
+    },
+  )
 
-/** The URLs in the value of a declaration. */
+// Minifiers remove the quotes when that is shorter, and write `url(a\(1\).png)`.
+const URL_FUNCTION =
+  /url\(\s*(?:"([^"\\]*(?:\\[\s\S][^"\\]*)*)"|'([^'\\]*(?:\\[\s\S][^'\\]*)*)'|([^"')\s\\]*(?:\\(?:[\da-f]{1,6}\s?|[\s\S])[^"')\s\\]*)*))\s*\)/gi
+
+/** The URL that somebody wrote in one of the three ways. It can be written between double quotes. */
+function writtenUrl(groups: (string | undefined)[]): string {
+  const text = groups[0] ?? groups[1] ?? groups[2] ?? ''
+  const url = text.includes('\\') ? unescapeCss(text).replaceAll('\\', '%5C') : text
+  return url.replaceAll('"', '%22')
+}
+
+/** The URLs in the value of a declaration, without the escapes of CSS. */
 export const urlsIn = (value: string): string[] =>
-  Array.from(value.matchAll(URL_FUNCTION), (match) => match[1] ?? match[2] ?? match[3] ?? '')
+  Array.from(value.matchAll(URL_FUNCTION), ([, ...groups]) => writtenUrl(groups))
 
 /** Replaces `url()` functions. They stay as they are when `replace` returns nothing. */
 export const replaceUrls = (value: string, replace: (url: string) => string | undefined): string =>
   value.replace(
     URL_FUNCTION,
-    (text, ...groups: (string | undefined)[]) => replace(groups[0] ?? groups[1] ?? groups[2] ?? '') ?? text,
+    (text, ...groups: (string | undefined)[]) => replace(writtenUrl(groups.slice(0, 3))) ?? text,
   )
 
 export interface Declaration {
@@ -68,8 +88,7 @@ export function* declarations(css: string): Generator<Declaration> {
     } else if (char === '(') {
       // An unquoted url() may contain any character except a closing parenthesis.
       if (/url$/i.test(css.slice(Math.max(0, i - 3), i)) && !/^\s*["']/.test(css.slice(i + 1, i + 20))) {
-        const end = css.indexOf(')', i)
-        i = end === -1 ? css.length : end
+        for (i++; i < css.length && css[i] !== ')'; i++) if (css[i] === '\\') i++
       } else depth++
     } else if (char === ')') depth = Math.max(0, depth - 1)
     else if (depth === 0 && char === '{') start = i + 1

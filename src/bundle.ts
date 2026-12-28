@@ -39,10 +39,18 @@ export function sourceFinder(
   }
 }
 
-/** Looks for the name of an output file in a text, also in the form that it has in a URL. */
+/**
+ * Looks for the name of an output file in a text, also in the form that it has in a URL.
+ * Minified CSS has backslashes in names, such as `a\\(1\\).png`, and so can strings in scripts.
+ */
 function mentions(text: string, fileName: string): boolean {
   const base = path.posix.basename(fileName)
-  return text.includes(base) || text.includes(encodeURI(base))
+  const forms = [base, encodeURI(base)]
+  if (forms.some((form) => text.includes(form))) return true
+  // Other names cannot have a backslash, and texts can be large.
+  if (!/[^\w.-]/.test(base) || !text.includes('\\')) return false
+  const plain = text.replaceAll('\\', '')
+  return forms.some((form) => plain.includes(form))
 }
 
 /**
@@ -79,7 +87,7 @@ export function updateMetadata(
 export function removeUnused(bundle: Rolldown.OutputBundle, names: Iterable<string>): void {
   const texts = Object.entries(bundle).flatMap(([fileName, file]) => {
     if (file.type === 'chunk') return file.code
-    return /\.(?:css|html|json|webmanifest|svg|js)$/.test(fileName) ? textOf(file.source) : []
+    return /\.(?:css|html|json|webmanifest|svg|[cm]?js)$/.test(fileName) ? textOf(file.source) : []
   })
   for (const name of names) {
     if (name in bundle && !texts.some((text) => mentions(text, name))) delete bundle[name]
