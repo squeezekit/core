@@ -73,6 +73,12 @@ it('finds the folder for the cache', () => {
     path.join(inside, '.cache/squeezekit/font'),
   )
   expect(defaultCacheDir({ cacheDir: '/tmp/vite' }, 'font')).toBe(path.join('/tmp/vite/squeezekit/font'))
+  // Nuxt builds for the browser and for the server with folders of their own.
+  for (const name of ['client', 'server', 'apps/shop/client', 'apps/shop/server']) {
+    expect(defaultCacheDir({ cacheDir: path.join(inside, '.cache/vite', name) }, 'font')).toBe(
+      path.join(inside, '.cache/squeezekit/font'),
+    )
+  }
 })
 
 it('identifies settings with functions and regular expressions', () => {

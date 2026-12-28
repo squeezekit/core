@@ -10,6 +10,8 @@ This project follows [Semantic Versioning](https://semver.org).
 - `readPage()` reads stylesheets with `media="print"` that a script turns on when they are there, as in Angular apps
 - `readStyles()` finds the family in `font:var(--size)/var(--line)var(--family)`, as minified CSS writes it
 - `readPage()` finds the image that a browser takes from an `image-set()` when a name in it has parentheses
+- Adds `withPublicDir()` and `stopPrefetching()` for projects with Nuxt, which does not tell Vite where `public/` is, and lets browsers load all formats of a file early
+- `defaultCacheDir()` returns the same folder for both builds of Nuxt. Before, each file was encoded twice
 
 ## 0.3.0
 

@@ -5,6 +5,12 @@ import type { Messages } from './report.ts'
 /** Where a plugin keeps its files: `node_modules/.cache/squeezekit/<topic>`. */
 export function defaultCacheDir({ cacheDir }: Pick<ResolvedConfig, 'cacheDir'>, topic: string): string {
   const parent = path.dirname(cacheDir)
+  // Nuxt has a folder for the browser and one for the server, and both need the same files. In a
+  // monorepo, the path of the project is in between.
+  const [, nuxt] =
+    /^(.*[\\/]node_modules[\\/]\.cache)[\\/]vite[\\/](?:.*[\\/])?(?:client|server)[\\/]?$/.exec(cacheDir) ??
+    []
+  if (nuxt) return path.join(nuxt, 'squeezekit', topic)
   return path.basename(parent) === 'node_modules'
     ? path.join(parent, '.cache/squeezekit', topic)
     : path.join(cacheDir, 'squeezekit', topic)
