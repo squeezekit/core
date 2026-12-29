@@ -1,6 +1,6 @@
 {
   "name": "@squeezekit/core",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "What the SqueezeKit plugins for Vite share: cache, options, report and changes to CSS.",
   "keywords": [
     "squeezekit",

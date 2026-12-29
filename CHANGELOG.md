@@ -2,7 +2,7 @@
 
 This project follows [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## 0.3.1
 
 - `readPage()` finds the image of a `<link rel="preload">` that only has `imagesrcset` and no `href`
 - `urlsIn()`, `replaceUrls()` and `declarations()` understand backslashes in CSS. Minified CSS has them in names such as `photo (1).jpg` or `it's.jpg`, and the plugins did not find these files

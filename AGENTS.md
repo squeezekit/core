@@ -39,6 +39,6 @@ Run `npm run check` and `npm test` before you say that something is done.
 
 ## Releases
 
-All plugins depend on `^0.3.0`, and npm takes the newest version that fits. So a change that breaks a plugin needs a new minor version, such as 0.4.0. Publish this package first, and then the plugins that need the change.
+All plugins depend on a version such as `^0.3.1`, and npm takes the newest version that fits. So a change that breaks a plugin needs a new minor version, such as 0.4.0. Publish this package first, and then the plugins that need the change.
 
 To try a change in a plugin before that, run `npm run build` here and `npm install --no-save ../core` in the plugin.
