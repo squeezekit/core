@@ -11,6 +11,7 @@ This project follows [Semantic Versioning](https://semver.org).
 - `readStyles()` finds the family in `font:var(--size)/var(--line)var(--family)`, as minified CSS writes it
 - `readPage()` finds the image that a browser takes from an `image-set()` when a name in it has parentheses
 - Adds `withPublicDir()` and `stopPrefetching()` for projects with Nuxt, which does not tell Vite where `public/` is, and lets browsers load all formats of a file early
+- `readPage()` takes the file of a video when there is also a playlist for HLS
 - `defaultCacheDir()` returns the same folder for both builds of Nuxt. Before, each file was encoded twice
 
 ## 0.3.0

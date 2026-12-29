@@ -93,6 +93,13 @@ describe('readPage', () => {
     ).toEqual(['a-1600w.avif'])
   })
 
+  it('takes the file of a video, and not its playlist', () => {
+    const { urls } = readPage(
+      `<video autoplay><source src="a.m3u8" type="application/vnd.apple.mpegurl; codecs='avc1.64001F'"><source src="a.mp4" type="video/mp4"></video>`,
+    )
+    expect([...urls]).toEqual(['a.mp4'])
+  })
+
   it('leaves out what waits, and what modern browsers ignore', () => {
     expect(
       urlsOf(

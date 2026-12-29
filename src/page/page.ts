@@ -54,6 +54,9 @@ const fits = (element: HtmlElement): boolean => {
 /** `media="print" onload="this.media='all'"` lets a stylesheet load without blocking the page. */
 const turnsOn = (element: HtmlElement): boolean => /\bmedia\b/.test(get(element, 'onload') ?? '')
 
+/** The types of HLS and DASH. */
+const PLAYLIST = /mpegurl|dash\+xml/i
+
 const sourcesOf = (parent: HtmlElement | undefined): HtmlElement[] =>
   parent?.childNodes.filter(isElement).filter(({ tagName }) => tagName === 'source') ?? []
 
@@ -109,7 +112,8 @@ export function readPage(html: string): Page {
 
   const media = (element: HtmlElement): void => {
     add(get(element, 'poster'))
-    const source = sourcesOf(element).find(fits)
+    // A playlist says nothing about the size of a video, but the file for other browsers does.
+    const source = sourcesOf(element).find((one) => fits(one) && !PLAYLIST.test(get(one, 'type') ?? ''))
     // Without `autoplay`, browsers only read the start of a file.
     const url = get(element, 'src') ?? (source && get(source, 'src'))
     add(url, has(element, 'autoplay') ? urls : later)
